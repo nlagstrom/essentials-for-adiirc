@@ -1,6 +1,8 @@
 # Essentials for AdiIRC
 
-**Optional [PM3 encrypted PM preview](secure/README.md) · [Download 0.9.1 preview](https://github.com/nlagstrom/essentials-for-adiirc/releases/tag/v0.9.1-pm3).** Both peers need PM3. Test data only. The regular beta below remains available.
+**Optional [PM4 and EC4 preview](preview/README.md) · [Download Essentials 0.9.5](https://github.com/nlagstrom/essentials-for-adiirc/releases/tag/v0.9.5-preview) · [Svenska](preview/START-SV.txt)**
+
+Encrypted PMs and small channels for testing. All participants need the same preview. Open /ess from a PM or /essc from a channel. Experimental, unsigned, no independent security audit. For non-sensitive test data only. The regular beta below remains available.
 
 Independent Windows x64 add-on for AdiIRC. This repository contains the public 0.9.0 beta. The dashboard brings together cross-window search, session bookmarks, channel activity, watch words, favorites, draft previews and keyboard navigation.
 
