@@ -1,0 +1,23 @@
+ESSENTIALS FOR AdiIRC    /    0.8.0 PUBLIC BETA    /    Windows x64
+Independent plugin. No private chat encryption in this build. No AdiIRC binaries are bundled.
+The DLL and optional PowerShell helper are unsigned. Only install from a trusted source.
+
+ENGLISH
+Close AdiIRC. Back up your existing Essentials.dll. Copy Essentials.dll into Plugins under the AdiIRC configuration folder containing config.ini. Restart, open /plugins and load Essentials.dll. Run /ess and choose Settings > Language. Reopen the panel after changing languages. /essp opens Quick actions.
+
+SVENSKA
+Stäng AdiIRC. Säkerhetskopiera tidigare Essentials.dll. Lägg Essentials.dll i Plugins under inställningsmappen som innehåller config.ini. Starta AdiIRC, öppna /plugins och ladda Essentials.dll. Skriv /ess och välj Inställningar > Språk. Öppna panelen igen efter språkbyte. /essp öppnar Snabbval.
+
+DEUTSCH
+AdiIRC schließen und die bisherige Essentials.dll sichern. Essentials.dll im Ordner Plugins neben config.ini ablegen. AdiIRC starten, /plugins öffnen und Essentials.dll laden. Mit /ess unter Einstellungen > Sprache die Sprache wählen. Das Fenster erneut öffnen. /essp öffnet die Schnellwahl.
+
+ESPAÑOL
+Cierra AdiIRC y guarda una copia de la versión anterior. Copia Essentials.dll en Plugins dentro de la carpeta que contiene config.ini. Inicia AdiIRC, abre /plugins y carga Essentials.dll. Usa /ess y elige Ajustes > Idioma. Vuelve a abrir el panel. /essp abre los accesos rápidos.
+
+FRANÇAIS
+Fermez AdiIRC et sauvegardez votre ancienne DLL. Copiez Essentials.dll dans Plugins, dans le dossier contenant config.ini. Relancez AdiIRC, ouvrez /plugins et chargez Essentials.dll. Tapez /ess et choisissez Réglages > Langue. Rouvrez le panneau. /essp ouvre les actions rapides.
+
+OPTIONAL SETUP
+The manual procedure above is sufficient. Install.ps1 -ConfigFolder <path> checks the DLL against Essentials.sha256, backs up an existing DLL and installs only the plugin. Verify the archive checksum separately. If scripts are restricted, use the manual procedure. The optional theme belongs in Themes and is applied via /themes.
+To uninstall, unload via /plugins, exit AdiIRC and remove the DLL. Restore the backup if needed. Your preferences remain under Plugins/Essentials.
+See PRIVACY.md for local data, opt-in connections, keyboard shortcuts and test limits.

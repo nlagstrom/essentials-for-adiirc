@@ -1,0 +1,9 @@
+build/
+*.pdb
+*.bak
+*.tmp
+*.pfx
+preferences.*
+config.ini
+networks.ini
+Logs/

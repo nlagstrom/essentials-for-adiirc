@@ -1,0 +1,23 @@
+# Essentials for AdiIRC
+
+Independent Windows x64 add-on for AdiIRC. This repository contains the public 0.8.0 beta. The dashboard brings together cross-window search, session bookmarks, channel activity, watch words, favorites, draft previews and keyboard navigation.
+
+[Official download page](https://essentials-for-adiirc.realtick32.chatgpt.site) · [Download the beta](docs/Essentials-0.8.0-beta-x64.zip) · [SHA-256](docs/SHA256SUMS.txt) · [Installation in five languages](INSTALL.txt) · [Privacy](PRIVACY.md)
+
+![Dashboard with sample activity](docs/overview-1.png)
+
+Run /ess to open the dashboard or /essp to search actions. Choose Svenska, English, Deutsch, Español or Français in Settings and reopen the dashboard. The plugin does not change the language of AdiIRC.
+
+## Build and test
+
+On Windows x64 with .NET Framework 4.8 and Windows WinMetadata, run Build.ps1 with the -Api argument pointing to your own copy of AdiIRCAPIv2.dll. The script compiles src/Essentials.cs and runs the offline checks in tests/Checks.cs. Build artifacts stay under build/. The AdiIRC executable and proprietary API are not distributed.
+
+## Updates
+
+Settings > Updates accepts a trusted GitHub owner/repository. The daily check is optional and disabled by default. It checks at startup and once per 24 hours while running. Only a stable release whose latest-release redirect contains a tag formatted vX.Y.Z is recognized. No binary or script is fetched or executed. A release marked as a prerelease is not a stable update. No project is preconfigured.
+
+## Status
+
+Unsigned test release. No encrypted messaging in this public build. See [testing](TESTING.md), [known limitations](PRIVACY.md) and [release notes](CHANGELOG.md). AdiIRC and Spotify are separate products. No affiliation or endorsement is implied. The plugin and its source are distributed under the [MIT License](LICENSE). Third-party products and trademarks remain the property of their respective owners.
+
+
