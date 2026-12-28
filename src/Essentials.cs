@@ -10,10 +10,10 @@ using AdiIRCAPIv2.Interfaces;
 using AdiIRCAPIv2.Arguments.Aliasing;
 using AdiIRCAPIv2.Arguments.PrivateMessages;
 
-[assembly:System.Reflection.AssemblyVersion("0.8.0.0")] namespace Essentials {public class Essentials:IPlugin {
+[assembly:System.Reflection.AssemblyVersion("0.9.0.0")] namespace Essentials {public class Essentials:IPlugin {
  public string PluginName{get{return "Essentials for AdiIRC";}}
  public string PluginAuthor{get{return "Essentials";}}
- public string PluginVersion{get{return "0.8.0";}}
+ public string PluginVersion{get{return "0.9.0";}}
  public string PluginEmail{get{return "";}}
  public string PluginDescription{get{return "/ess • Essentials for AdiIRC • Public beta";}}
  IPluginHost host;
@@ -24,14 +24,14 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
  bool sound;
  public void Initialize(IPluginHost h){
   if(!h.HookCommand("ess",Command))throw new InvalidOperationException(Lang.T("Kommandot ess är upptaget.","The ess command is already in use.","Der Befehl ess ist bereits belegt.","El comando ess ya está en uso.","La commande ess est déjà utilisée."));
-  quickRegistered=h.HookCommand("essp",QuickCommand);host=h;nextLanguage=Lang.Index(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);ReadOptions();Lang.Current=nextLanguage;StartFeatures();h.OnPrivateNormalMessage+=Receive;h.OnChannelNormalMessage+=ChannelMessage;h.OnMenu+=MenuEvent;
+  deskRegistered=h.HookCommand("essw",delegate(RegisteredCommandArgs a){ShowPanel(a.Window);panel.SelectPage(11);});quickRegistered=h.HookCommand("essp",QuickCommand);host=h;nextLanguage=Lang.Index(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);ReadOptions();Lang.Current=nextLanguage;StartFeatures();h.OnPrivateNormalMessage+=Receive;h.OnChannelNormalMessage+=ChannelMessage;h.OnMenu+=MenuEvent;
   toolbar=new Timer();toolbar.Interval=1500;int tries=0;
   toolbar.Tick+=delegate{if(++tries>8)toolbar.Stop();else InstallButton();};toolbar.Start();
  }
  public void Dispose(){
   if(host!=null){EndFeatures();toolbar.Dispose();host.OnMenu-=MenuEvent;host.OnChannelNormalMessage-=ChannelMessage;
    try{if(buttonAdded&&host.ActiveIWindow!=null)host.ActiveIWindow.ExecuteCommand("/toolbar -d EssPanel03");}catch(Exception){}
-   host.OnPrivateNormalMessage-=Receive;if(quickRegistered)host.UnHookCommand("essp");host.UnHookCommand("ess");host=null;}
+   host.OnPrivateNormalMessage-=Receive;if(deskRegistered)host.UnHookCommand("essw");if(quickRegistered)host.UnHookCommand("essp");host.UnHookCommand("ess");host=null;}
   if(panel!=null&&!panel.IsDisposed)panel.Close();
  }
  [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
@@ -111,7 +111,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
 
  Dashboard panel;
  DateTime quietUntil,lastSound;
- int nextLanguage;bool quickRegistered;
+ int nextLanguage;bool quickRegistered,deskRegistered;
  void QuickCommand(RegisteredCommandArgs a){ShowPanel(a.Window);panel.SelectPage(10);}
  void Command(RegisteredCommandArgs a){ShowPanel(a.Window);} void ShowPanel(IWindow w){
   if(panel==null||panel.IsDisposed)panel=new Dashboard(this);
@@ -139,7 +139,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
    var b=Add(new ShadeButton(),t,x,y,w,36);b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=0;b.BackColor=Color.FromArgb(44,66,92);return b;
   }
   public Dashboard(Essentials e){
-   owner=e;Text="Essentials for AdiIRC   /   0.8.0";Font=new Font("Segoe UI",10);
+   owner=e;Text="Essentials for AdiIRC   /   0.9.0";Font=new Font("Segoe UI",10);
    AutoScaleMode=AutoScaleMode.Dpi;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
    StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(906,494);BackColor=Color.FromArgb(18,30,46);
    Line(Lang.T("Översikt","Overview","Übersicht","Resumen","Aperçu"),15,19,ink,39);
@@ -163,8 +163,8 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
    FormClosed+=delegate{timer.Dispose();scan.Dispose();Lang.Current=owner.nextLanguage;};
   }
   IWindow source;DateTime savedAt;
-  Panel[] pages=new Panel[11];
-  Button[] nav=new Button[11];
+  Panel[] pages=new Panel[12];
+  Button[] nav=new Button[12];
   TextBox history,network,editor,query,watchwords;
   Label detail,summary,linkResult,feedback;
   int active;
@@ -412,7 +412,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
   internal ComboBox language;ComboBox themeChoice;
   void FilterActions(){
    actions.Items.Clear();
-   var list=new List<string>(titles);list.AddRange(new[]{Lang.T("Bokmärken","Bookmarks","Lesezeichen","Marcadores","Signets"),Lang.T("Hämta Spotify-låt","Get Spotify track","Spotify-Titel laden","Obtener canción de Spotify","Lire le titre Spotify"),Lang.T("Dölj fönster","Hide windows","Fenster verbergen","Ocultar ventanas","Masquer"),Lang.T("Fäst aktuell kanal","Pin current channel","Kanal anheften","Fijar canal actual","Épingler ce salon"),Lang.T("Pausa notiser 30 minuter","Mute alerts for 30 minutes","30 Minuten stummschalten","Silenciar alertas 30 minutos","Couper les alertes 30 minutes")});
+   var list=new List<string>(titles);list.Add(nav[11].Text);list.AddRange(new[]{Lang.T("Bokmärken","Bookmarks","Lesezeichen","Marcadores","Signets"),Lang.T("Hämta Spotify-låt","Get Spotify track","Spotify-Titel laden","Obtener canción de Spotify","Lire le titre Spotify"),Lang.T("Dölj fönster","Hide windows","Fenster verbergen","Ocultar ventanas","Masquer"),Lang.T("Fäst aktuell kanal","Pin current channel","Kanal anheften","Fijar canal actual","Épingler ce salon"),Lang.T("Pausa notiser 30 minuter","Mute alerts for 30 minutes","30 Minuten stummschalten","Silenciar alertas 30 minutos","Couper les alertes 30 minutes")});
    foreach(string id in owner.channels)list.Add(Lang.T("Kanal • ","Channel • ","Kanal • ","Canal • ","Salon • ")+id);
    if(server!=null)foreach(var pair in owner.cards){
     string prefix=Identity(server)+"\n";
@@ -422,7 +422,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
    if(actions.Items.Count>0)actions.SelectedIndex=0;
   }
   void RunAction(){
-   string s=actions.SelectedItem as string;if(s==null)return;int n=Array.IndexOf(titles,s);if(n>=0){SelectPage(n);return;}
+   string s=actions.SelectedItem as string;if(s==null)return;if(s==nav[11].Text){SelectPage(11);return;}int n=Array.IndexOf(titles,s);if(n>=0){SelectPage(n);return;}
    if(s.StartsWith(Lang.T("Kanal • ","Channel • ","Kanal • ","Canal • ","Salon • "))){SelectPage(7);pinList.SelectedItem=s.Substring(Lang.T("Kanal • ","Channel • ","Kanal • ","Canal • ","Salon • ").Length);Visit();return;}
    if(s.StartsWith(Lang.T("Kort • ","Card • ","Karte • ","Ficha • ","Fiche • "))){SelectPage(7);LoadCard(s.Substring(Lang.T("Kort • ","Card • ","Karte • ","Ficha • ","Fiche • ").Length).Split(' ')[0]);return;}
    if(s==Lang.T("Bokmärken","Bookmarks","Lesezeichen","Marcadores","Signets")){SelectPage(5);ShowPins();}
@@ -431,7 +431,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
    if(s==Lang.T("Fäst aktuell kanal","Pin current channel","Kanal anheften","Fijar canal actual","Épingler ce salon")){SelectPage(7);PinChannel();}
    if(s==Lang.T("Pausa notiser 30 minuter","Mute alerts for 30 minutes","30 Minuten stummschalten","Silenciar alertas 30 minutos","Couper les alertes 30 minutes")){owner.quietUntil=DateTime.UtcNow.AddMinutes(30);SelectPage(0);RefreshState();}
   }
-  void Arrive(int n){
+  void Arrive(int n){if(n==11){FillDesk();List9();}
    if(n==6)RefreshInbox();
    if(n==7){RefreshCards();pinList.Items.Clear();foreach(var id in owner.channels)pinList.Items.Add(id);}
    if(n==8)SystemInfo();
@@ -542,6 +542,150 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
   }
 
 
+  ListBox queue9,alarms9;
+  Label status9;
+  TextBox answer9,filter9;
+  CheckBox unread9;
+  readonly List<IWindow> targets9=new List<IWindow>();
+  static string L9(string sv,string en,string de,string es,string fr){return Lang.T(sv,en,de,es,fr);}
+  void Options9(){
+   var menu=new ContextMenuStrip();queue9.ContextMenuStrip=menu;
+   queue9.MouseDown+=delegate(object o,MouseEventArgs e){if(e.Button==MouseButtons.Right)queue9.SelectedIndex=queue9.IndexFromPoint(e.Location);};
+   menu.Opening+=delegate(object o,System.ComponentModel.CancelEventArgs e){
+    menu.Items.Clear();e.Cancel=true;if(queue9.SelectedIndex<0)return;
+    try{
+     var w=targets9[queue9.SelectedIndex];var s=w.Server;string dest=w.Name;
+     string id=PlaceId(s,dest);bool mute=owner.Muted9(s,dest);
+     menu.Items.Add((mute?"✓  ":"")+L9("Tysta under sessionen","Mute for session","Stumm bis Ende","Silenciar sesión","Couper pour la session"),null,delegate{
+      lock(owner.gate){if(mute)owner.muted9.Remove(id);else owner.muted9.Add(id);}FillDesk();
+     });
+     if(w is IPrivateWindow)menu.Items.Add(L9("Kontaktkort","Contact card","Kontakt","Contacto","Contact"),null,delegate{Bind(w);ContactCard(dest);});
+     if(w is IChannel)menu.Items.Add(L9("Fäst kanal","Pin channel","Kanal anheften","Fijar canal","Épingler"),null,delegate{Bind(w);PinChannel();});
+     int n=0;
+     lock(owner.gate)foreach(var entry in owner.recent9){
+      if(entry.Server!=s||entry.Destination!=dest||entry.Connected!=s.ConnectedAt)continue;
+      var r=entry;
+      var sub=new ToolStripMenuItem("IRCv3   "+r.At.ToString("HH:mm:ss")+"   "+r.From);
+      sub.DropDownItems.Add(L9("Svara med utkast","Reply with draft","Mit Entwurf antworten","Responder con borrador","Répondre avec brouillon"),null,delegate{TaggedSend9(w,r,answer9.Text.Trim(),false);});
+      foreach(var emoji in new[]{"👍","❤️","😂"}){var tag=emoji;sub.DropDownItems.Add(tag,null,delegate{TaggedSend9(w,r,tag,true);});}
+      menu.Items.Add(sub);if(++n==5)break;
+     }
+     if(n==0)menu.Items.Add("IRCv3  ·  msgid —").Enabled=false;
+     e.Cancel=false;
+    }catch{e.Cancel=true;}
+   };
+   queue9.Disposed+=delegate{menu.Dispose();};
+  }
+  void TaggedSend9(IWindow w,Ref9 r,string body,bool reaction){
+   try{
+    string raw=Tagged9(r.Destination,r.Id,body,reaction);
+    if(MessageBox.Show(this,PlaceId(r.Server,r.Destination)+"  ·  "+r.From+"  "+r.At.ToString("HH:mm:ss")+"\r\n\r\n"+body,
+      L9("Skicka i klartext?","Send as plain text?","Klartext senden?","¿Enviar sin cifrar?","Envoyer en clair ?"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+    bool exists=false;foreach(IWindow live in owner.host.GetWindows)if(live==w)exists=true;
+    if(!exists||w.Name!=r.Destination||w.Server!=r.Server||!r.Server.IsConnected||!r.Server.IsUsingSsl||r.Server.ConnectedAt!=r.Connected||!r.Server.SendRaw(raw))throw new InvalidOperationException();
+    if(!reaction)answer9.Clear();
+    status9.Text=L9("Lämnat till klienten. Leverans ej bekräftad.","Passed to client. Delivery unconfirmed.","An Client übergeben.","Enviado al cliente.","Transmis au client.");
+   }catch{status9.Text=L9("Ej skickat. Kontrollera TLS, nätverk och text (1–240 byte).","Not sent. Check TLS, network and text (1–240 bytes).","TLS und Text prüfen.","Revisa TLS y texto.","Vérifiez TLS et texte.");}
+  }
+
+  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageW(IntPtr hwnd,int msg,IntPtr wp,string text);
+  void BuildDesk(){
+   hostPage=pages[11];
+   Line(L9("Arbetsyta","Workspace","Arbeitsbereich","Espacio","Espace"),14,18,ink,39);
+   filter9=Add(new TextBox(),"",24,65,215,30);
+   filter9.AccessibleName=L9("Filtrera","Filter","Filter","Filtro","Filtre");
+   unread9=Add(new CheckBox(),L9("Olästa","Unread","Ungelesen","Sin leer","Non lus"),250,63,120,31);
+   filter9.TextChanged+=delegate{FillDesk();};unread9.CheckedChanged+=delegate{FillDesk();};
+   Btn("↻",377,60,48).Click+=delegate{FillDesk();};
+   Btn(L9("Öppna","Open","Öffnen","Abrir","Ouvrir"),434,60,103).Click+=delegate{Go9(false);};
+   queue9=Add(new ListBox(),"",24,105,514,201);queue9.IntegralHeight=false;Options9();
+   queue9.DoubleClick+=delegate{Go9(false);};
+   answer9=Add(new TextBox(),"",24,318,341,32);answer9.MaxLength=280;
+   answer9.AccessibleName=L9("Okrypterat utkast","Plaintext draft","Klartext","Texto sin cifrar","Texte en clair");
+   Btn(L9("Utkast • klartext","Plaintext draft","Klartext-Entwurf","Borrador sin cifrar","Brouillon en clair"),373,313,165).Click+=delegate{Go9(true);};
+   Note(L9("Påminnelser · denna session","Reminders · this session","Timer · diese Sitzung","Avisos · esta sesión","Rappels · cette session"),561,16,317,35);
+   var mins=Add(new NumericUpDown(),"10",561,65,77,30);mins.Minimum=1;mins.Maximum=1440;mins.Value=10;
+   Note("min",645,65,45,28);
+   Btn(L9("Lägg till","Add","Neu","Añadir","Ajouter"),698,59,101).Click+=delegate{
+    if(owner.alarms.Count<32&&memo9.Text.Trim().Length>0){owner.alarms.Add(new Alarm9{Due=DateTime.UtcNow.AddMinutes((double)mins.Value),Title=memo9.Text.Trim()});memo9.Clear();List9();}
+   };
+   Btn("−",810,59,65).Click+=delegate{var a=alarms9.SelectedItem as Alarm9;if(a!=null)owner.alarms.Remove(a);List9();};
+   memo9=Add(new TextBox(),"",561,105,314,30);memo9.MaxLength=100;memo9.AccessibleName="Timer";
+   alarms9=Add(new ListBox(),"",561,146,314,163);alarms9.IntegralHeight=false;
+   Btn(L9("Tyst läge","Privacy","Privat","Privacidad","Confidentialité"),561,313,146).Click+=delegate{owner.Privacy();};
+   Btn(L9("Kontakter","Contacts","Kontakte","Contactos","Contacts"),716,313,159).Click+=delegate{SelectPage(7);};
+   var presets=Add(new ShadeBox(),"",24,369,207,36);presets.DropDownStyle=ComboBoxStyle.DropDownList;
+   presets.Items.AddRange(new object[]{"True Black","Midnight","Graphite","OLED Green","Neon Purple"});
+   presets.Items.Insert(0,L9("Välj färgprofil","Color preset","Farbprofil","Perfil de color","Profil de couleur"));presets.SelectedIndex=0;
+   SendMessageW(filter9.Handle,0x1501,IntPtr.Zero,filter9.AccessibleName);
+   SendMessageW(memo9.Handle,0x1501,IntPtr.Zero,L9("Påminnelsetext","Reminder text","Erinnerung","Recordatorio","Rappel"));
+   SendMessageW(answer9.Handle,0x1501,IntPtr.Zero,answer9.AccessibleName);
+   presets.SelectedIndexChanged+=delegate{if(presets.SelectedIndex<=0)return;
+    int[][] rgb={new[]{0,0xeeeeee,0x343434},new[]{0x081329,0xd7e6ff,0x23488d},new[]{0x202124,0xf5f5f5,0x505054},new[]{0,0x77ffa9,0x08633e},new[]{0x10071b,0xeccfff,0x6a2bad}};
+    var t=rgb[presets.SelectedIndex-1];for(int i=0;i<3;i++)colors[i]=Rgb(t[i]);ApplyColors();
+   };
+   Btn(L9("Teman","Themes","Design","Temas","Thèmes"),241,364,124).Click+=delegate{SelectPage(9);};
+   Btn(L9("Säkerhetskopiera","Back up","Sichern","Respaldar","Sauvegarder"),377,364,161).Click+=delegate{Backup9(false);};
+   Btn(L9("Återställ","Restore","Laden","Restaurar","Restaurer"),561,364,146).Click+=delegate{Backup9(true);};
+   Btn(L9("Nätverk","Networks","Netze","Redes","Réseaux"),716,364,159).Click+=delegate{SelectPage(1);};
+   status9=Note(L9("Högerklicka för IRCv3 och tyst läge. Utkast skickas aldrig automatiskt.","Right-click for IRCv3 and mute. Drafts are not sent automatically.","Entwürfe werden nicht automatisch gesendet.","Los borradores no se envían automáticamente.","Les brouillons ne sont jamais envoyés automatiquement."),24,422,852,60);
+   hostPage=null;
+  }
+  TextBox memo9;
+  internal void List9(){
+   var old=alarms9.SelectedItem;alarms9.Items.Clear();foreach(var a in owner.alarms)alarms9.Items.Add(a);
+   if(old!=null&&alarms9.Items.Contains(old))alarms9.SelectedItem=old;
+  }
+  void FillDesk(){
+   if(queue9==null)return;
+   int n=queue9.SelectedIndex;IWindow old=n<0?null:targets9[n];
+   queue9.Items.Clear();targets9.Clear();if(owner.host==null)return;
+   try{
+    var all=new List<IWindow>();foreach(IWindow w in owner.host.GetWindows)
+     if((w is IPrivateWindow||w is IChannel)&&(!unread9.Checked||w.UnreadMessages>0)&&PlaceId(w.Server,w.Name).IndexOf(filter9.Text,StringComparison.OrdinalIgnoreCase)>=0)all.Add(w);
+    all.Sort(delegate(IWindow a,IWindow b){return b.UnreadMessages.CompareTo(a.UnreadMessages);});
+    foreach(var w in all){
+     string label=(owner.Muted9(w.Server,w.Name)?"×  ":"")+w.UnreadMessages.ToString().PadLeft(3)+"    "+(w is IPrivateWindow?"PM   ":"#     ")+PlaceId(w.Server,w.Name);
+     string presence;lock(owner.gate)if(w is IPrivateWindow&&owner.friends9.TryGetValue(w.Name,out presence))label+="   "+presence;targets9.Add(w);queue9.Items.Add(label);if(w==old)queue9.SelectedIndex=targets9.Count-1;
+    }
+   }catch{queue9.Items.Clear();targets9.Clear();}
+  }
+  void Go9(bool write){
+   try{
+    if(queue9.SelectedIndex<0)throw new InvalidOperationException();
+    var w=targets9[queue9.SelectedIndex];bool found=false;foreach(IWindow live in owner.host.GetWindows)if(live==w)found=true;
+    if(!found||!w.Server.IsConnected)throw new InvalidOperationException();
+    var f=Control.FromHandle(w.WindowHandle) as Form;
+    if(f==null)throw new InvalidOperationException();
+    if(write){
+     var t=answer9.Text.Trim();if(t.Length==0||t.StartsWith("/")||t.Contains("EP1.")||t.Contains("EG1.")||Array.Exists(t.ToCharArray(),Char.IsControl)||!String.IsNullOrEmpty(w.Editbox.Text))throw new InvalidOperationException();
+     w.Editbox.Text=t;answer9.Clear();
+    }
+    if(f.WindowState==FormWindowState.Minimized)f.WindowState=FormWindowState.Normal;f.Activate();WindowState=FormWindowState.Minimized;
+   }catch{status9.Text=L9("Välj ett aktivt fönster med tom skrivruta. Endast vanlig text.","Select a live window with an empty edit box. Plain text only.","Aktives Fenster mit leerer Eingabe wählen.","Elige una ventana activa con entrada vacía.","Choisissez une fenêtre active avec saisie vide.");}
+  }
+  void Backup9(bool restore){
+   try{
+    if(!restore){
+     owner.Save();if(owner.saveError)throw new IOException();
+     using(var d=new SaveFileDialog{Filter="Essentials (*.ess9)|*.ess9",FileName="Essentials-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".ess9"}){
+      if(d.ShowDialog(this)!=DialogResult.OK)return;
+      File.WriteAllBytes(d.FileName,Seal9(File.ReadAllBytes(Path.Combine(owner.folder,"preferences.txt")),true));
+     }
+     status9.Text=L9("Sparad för detta Windows-konto.","Saved for this Windows account.","Für dieses Windows-Konto gespeichert.","Guardado para esta cuenta de Windows.","Enregistré pour ce compte Windows.");
+    }else{
+     using(var d=new OpenFileDialog{Filter="Essentials (*.ess9)|*.ess9"}){
+      if(d.ShowDialog(this)!=DialogResult.OK)return;
+      if(new FileInfo(d.FileName).Length>2097152)throw new IOException();
+      var raw=Seal9(File.ReadAllBytes(d.FileName),false);
+      if(MessageBox.Show(this,L9("Ersätt inställningarna vid nästa start av AdiIRC?","Replace preferences on next AdiIRC startup?","Beim nächsten Start Einstellungen ersetzen?","¿Restaurar al reiniciar?","Restaurer au redémarrage ?"),"Essentials",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+      File.WriteAllBytes(Path.Combine(owner.folder,"restore.ess9"),Seal9(raw,true));
+      status9.Text=L9("Starta om AdiIRC.","Restart AdiIRC.","AdiIRC neu starten.","Reinicia AdiIRC.","Redémarrez AdiIRC.");
+     }
+    }
+   }catch{status9.Text=L9("Filfel eller fel Windows-konto.","File error or different Windows account.","Datei- oder Kontofehler.","Error de archivo o cuenta.","Erreur de fichier ou de compte.");}
+  }
+
   void SetupPages(){
    SuspendLayout();
    var first=new List<Control>();foreach(Control c in Controls)first.Add(c);
@@ -554,7 +698,8 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
     pages[i]=Add(new Panel(),"",166,4,906,499);
    }
    foreach(Control c in first)pages[0].Controls.Add(c);
-   Note("0.8.0   /   AdiIRC",16,465,145,28);
+      pages[11]=Add(new Panel(),"",166,4,906,499);
+   nav[11]=Btn(L9("Arbetsyta","Workspace","Arbeitsbereich","Espacio","Espace"),12,461,144);nav[11].Height=33;nav[11].Click+=delegate{SelectPage(11);};
    hostPage=pages[1];
    Line(Lang.T("Nätverk","Networks","Netzwerke","Redes","Réseaux"),15,19,ink,40);
    summary=Note("",24,65,850,40);
@@ -624,7 +769,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
     owner.nextLanguage=language.SelectedIndex;owner.Save();
     msg.Text=owner.saveError?"Save error":new[]{"Stäng panelen och skriv /ess igen.","Close the panel and type /ess again.","Fenster schließen und /ess erneut eingeben.","Cierra el panel y vuelve a escribir /ess.","Fermez le panneau et retapez /ess."}[owner.nextLanguage];   };
 
-   BuildSearch();MorePages();hostPage=null;Theme();ResumeLayout(true);
+   BuildSearch();MorePages();BuildDesk();hostPage=null;Theme();ResumeLayout(true);
   }
   void CountText(){
    var raw=editor.Text;string t=Flatten(raw);
@@ -646,13 +791,13 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
     ed.Text=t;editor.Clear();detail.Text=Lang.T("Infogat i ","Inserted into ","Eingefügt in ","Insertado en ","Inséré dans ")+TargetName()+Lang.T(". Kontrollera texten i AdiIRC innan du skickar.",". Check the text in AdiIRC before sending.",". Vor dem Senden prüfen.",". Revisa antes de enviar.",". Vérifiez avant d’envoyer.");
    }catch(Exception){detail.Text=Lang.T("Fönstret är inte tillgängligt. Kör /ess igen.","Window unavailable. Run /ess again.","Fenster nicht verfügbar. /ess erneut ausführen.","Ventana no disponible. Repite /ess.","Fenêtre indisponible. Relancez /ess.");}
   }
-  internal void UpdatePage(){if(active==6)RefreshInbox();
+  internal void UpdatePage(){if(active==11&&!queue9.Focused&&!queue9.ContextMenuStrip.Visible&&answer9.Text.Length==0)FillDesk();if(active==6)RefreshInbox();
    if(active==1){
     var b=new StringBuilder();int n=0,c=0,tls=0,unread=0;
     try{foreach(IServer s in owner.host.GetServers){
      if(!s.IsConnected){b.AppendLine("Offline   "+s.Network);continue;}
      n++;if(s.IsUsingSsl)tls++;int channels=s.Channels.Count;c+=channels;
-     b.AppendLine((s.IsUsingSsl?"TLS       ":Lang.T("UTAN TLS  ","NO TLS    ","OHNE TLS    ","SIN TLS    ","SANS TLS    "))+s.Network+"   "+s.Nick+"   "+channels+Lang.T(" kanaler   "," channels   "," Kanäle   "," canales   "," salons   ")+Math.Round(s.Lag.TotalMilliseconds)+" ms   "+(s.Away?"Away":"Online"));
+     b.AppendLine((s.IsUsingSsl?"TLS       ":Lang.T("UTAN TLS  ","NO TLS    ","OHNE TLS    ","SIN TLS    ","SANS TLS    "))+s.Network+"   "+s.Nick+"   "+channels+Lang.T(" kanaler   "," channels   "," Kanäle   "," canales   "," salons   ")+Math.Round(s.Lag.TotalMilliseconds)+" ms   "+s.Uptime.ToString(@"d\.hh\:mm")+"   "+(s.Away?"Away":"Online"));
     }
     var pending=new List<KeyValuePair<int,string>>();
     foreach(IWindow w in owner.host.GetWindows){
@@ -794,7 +939,54 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
   finally{checking=false;}
  }
 
- void Service(){if(checkDaily&&ValidRepository(repository)&&(DateTime.UtcNow-lastCheck).TotalHours>=24)CheckReleases();
+ internal class Ref9{
+  internal IServer Server;internal DateTime Connected,At;internal string Destination,From,Id;
+ }
+ readonly List<Ref9> recent9=new List<Ref9>();
+ readonly HashSet<string> muted9=new HashSet<string>();
+ readonly Dictionary<string,string> friends9=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+ bool Muted9(IServer s,string name){lock(gate)return muted9.Contains(PlaceId(s,name));}
+ internal static bool ValidId9(string id){return id!=null&&System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[a-zA-Z0-9_./+=-]{1,128}\z");}
+ internal static string Tagged9(string target,string id,string body,bool reaction){
+  if(!ValidId9(id)||String.IsNullOrEmpty(target)||!System.Text.RegularExpressions.Regex.IsMatch(target,@"\A[#&]?[a-zA-Z0-9_+.\[\]\\^{}~|-]{1,50}\z")||
+   String.IsNullOrWhiteSpace(body)||Encoding.UTF8.GetByteCount(body)>240||body.StartsWith("/")||body.Contains("EP1.")||body.Contains("EG1.")||
+   Array.Exists(body.ToCharArray(),Char.IsControl)||(reaction&&body!="👍"&&body!="❤️"&&body!="😂"))throw new ArgumentException();
+  return "@+reply="+id+(reaction?";+draft/react="+body+" TAGMSG "+target:" PRIVMSG "+target+" :"+body);
+ }
+ void Capture9(IServer s,string dest,string from,string text,IDictionary<string,string> tags){
+  try{
+   string id;if(tags==null||!tags.TryGetValue("msgid",out id)||!ValidId9(id)||text.StartsWith("+EP")||text.StartsWith("+EK")||text.StartsWith("+EG"))return;
+   var item=new Ref9{Server=s,Connected=s.ConnectedAt,Destination=dest,From=from,Id=id,At=DateTime.Now};
+   lock(gate){recent9.Insert(0,item);if(recent9.Count>200)recent9.RemoveAt(200);}
+  }catch{}
+ }
+
+ internal static byte[] Seal9(byte[] data,bool save){
+  var salt=Encoding.UTF8.GetBytes("Essentials preferences 9");
+  return save?ProtectedData.Protect(data,salt,DataProtectionScope.CurrentUser):ProtectedData.Unprotect(data,salt,DataProtectionScope.CurrentUser);
+ }
+ internal class Alarm9{
+  internal string Title;internal DateTime Due;internal bool Done;
+  public override string ToString(){return (Done?"✓  ":"")+Due.ToLocalTime().ToString("HH:mm")+"   "+Title;}
+ }
+ readonly List<Alarm9> alarms=new List<Alarm9>();
+ void Alarms9(){
+  foreach(var a in alarms)if(!a.Done&&DateTime.UtcNow>=a.Due){
+   a.Done=true;Journal("⏰  "+a.Title,true);if(panel!=null&&!panel.IsDisposed)panel.List9();
+  }
+ }
+ void Restore9(){
+  var path=Path.Combine(folder,"restore.ess9");
+  if(!File.Exists(path))return;
+  if(new FileInfo(path).Length>2097152)throw new IOException();
+  var bytes=Seal9(File.ReadAllBytes(path),false);
+  using(var r=new StreamReader(new MemoryStream(bytes),Encoding.UTF8)){
+   var lines=new List<string>();while(!r.EndOfStream)lines.Add(r.ReadLine());WriteSettings(lines.ToArray());
+  }
+  File.Delete(path);
+ }
+
+ void Service(){Alarms9();if(checkDaily&&ValidRepository(repository)&&(DateTime.UtcNow-lastCheck).TotalHours>=24)CheckReleases();
   try{
    full=gaming&&Fullscreen();
    if(!autoAway&&awaySet.Count==0)return;
@@ -829,12 +1021,12 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
   if(desktop&&(now-lastPopup).TotalSeconds>12){
    lastPopup=now;
    try{if(notice==null)notice=new NotifyIcon{Icon=SystemIcons.Information,Text="Essentials",Visible=true};
-    notice.Visible=true;notice.ShowBalloonTip(3500,"Essentials for AdiIRC",Lang.T("Ny bevakningsträff. Öppna /ess för detaljer.","New watchlist match. Open /ess for details.","Neuer Treffer. Details mit /ess.","Nueva coincidencia. Detalles en /ess.","Nouveau résultat. Détails avec /ess."),ToolTipIcon.Info);
+    notice.Visible=true;notice.ShowBalloonTip(3500,"Essentials for AdiIRC",text.StartsWith("⏰")?Lang.T("Påminnelse • /ess","Reminder • /ess","Erinnerung • /ess","Aviso • /ess","Rappel • /ess"):Lang.T("Ny bevakningsträff. Öppna /ess för detaljer.","New watchlist match. Open /ess for details.","Neuer Treffer. Details mit /ess.","Nueva coincidencia. Detalles en /ess.","Nouveau résultat. Détails avec /ess."),ToolTipIcon.Info);
    }catch(Exception){}
   }
  }
  void Presence(string nick,bool up){
-  if(!showOnline)return;string t;lock(gate)if(!favorites.TryGetValue(nick,out t))return;
+  lock(gate){if(favorites.ContainsKey(nick))friends9[nick]=(up?"● ":"○ ")+DateTime.Now.ToString("HH:mm");}if(!showOnline)return;string t;lock(gate)if(!favorites.TryGetValue(nick,out t))return;
   Journal(nick+(up?Lang.T(" är online"," is online"," ist online"," está en línea"," est en ligne"):Lang.T(" är offline"," is offline"," ist offline"," está desconectado"," est hors ligne")),up&&t!="Tyst");
  }
  void Online(AdiIRCAPIv2.Arguments.Contextless.NotifyUserOnlineArgs a){if(a.User!=null)Presence(a.User.Nick,true);}
@@ -857,7 +1049,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
   }catch(Exception){return Lang.T("Ogiltig adress","Invalid address","Ungültige Adresse","Dirección no válida","Adresse invalide");}
  }
  internal bool Watch(string id,string where,string text,bool repeat){
-  if(text.StartsWith("+EP1 ",StringComparison.Ordinal)||text.StartsWith("+EG1 ",StringComparison.Ordinal))return false;
+  if(text.StartsWith("+EP1 ",StringComparison.Ordinal)||text.StartsWith("+EG1 ",StringComparison.Ordinal)||text.StartsWith("+EK2",StringComparison.Ordinal)||text.StartsWith("+EP2 ",StringComparison.Ordinal))return false;
   if(flood){
    var now=DateTime.UtcNow;bool stop=false,first=false;
    lock(gate){
@@ -912,7 +1104,7 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
  void ReadOptions(){
   try{
    folder=Path.Combine(host.ConfigFolder,"Plugins","Essentials");
-   Directory.CreateDirectory(folder);
+   Directory.CreateDirectory(folder);try{Restore9();}catch{saveError=true;}
    string file=Path.Combine(folder,"preferences.txt");
    if(!File.Exists(file))return;
    foreach(string line in File.ReadAllLines(file)){
@@ -1001,18 +1193,18 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
  void ChannelMessage(AdiIRCAPIv2.Arguments.ChannelMessages.ChannelNormalMessageArgs a){
   if(a.User==null||a.Channel==null||a.Message==null)return;
   var s=a.Channel.Server;string name=a.Channel.Name,from=a.User.Nick,frame=a.Message;
-  Record(s,name,frame,false);bool repeat=Track(s.ConnectionId+"|"+name+"|"+from,frame);bool blocked=Watch(s.ConnectionId+"|"+name+"|"+from,name+" / "+from,frame,repeat);
+  Capture9(s,name,from,frame,a.MessageTags);Record(s,name,frame,false);bool repeat=Track(s.ConnectionId+"|"+name+"|"+from,frame);bool blocked=!Muted9(s,name)&&Watch(s.ConnectionId+"|"+name+"|"+from,name+" / "+from,frame,repeat);
   if(((filter&&repeat)||blocked)&&a.EatData==AdiIRCAPIv2.Enumerators.EatData.EatNone)a.EatData=AdiIRCAPIv2.Enumerators.EatData.EatText;
 
  }
  void Receive(PrivateNormalMessageArgs a){
   if(a.User==null||a.Message==null)return;
   count++;
-  Record(a.Server,a.User.Nick,a.Message,true);bool repeat=Track(a.Server.ConnectionId+"|PM|"+a.User.Nick,a.Message);bool blocked=Watch(a.Server.ConnectionId+"|PM|"+a.User.Nick,a.User.Nick,a.Message,repeat);
+  Capture9(a.Server,a.User.Nick,a.User.Nick,a.Message,a.MessageTags);Record(a.Server,a.User.Nick,a.Message,true);bool repeat=Track(a.Server.ConnectionId+"|PM|"+a.User.Nick,a.Message);bool blocked=!Muted9(a.Server,a.User.Nick)&&Watch(a.Server.ConnectionId+"|PM|"+a.User.Nick,a.User.Nick,a.Message,repeat);
   if(((filter&&repeat)||blocked)&&a.EatData==AdiIRCAPIv2.Enumerators.EatData.EatNone)a.EatData=AdiIRCAPIv2.Enumerators.EatData.EatText;
   var now=DateTime.UtcNow;
   string tone;lock(gate)favorites.TryGetValue(a.User.Nick,out tone);
-  if((tone==null?sound:tone!="Tyst")&&!blocked&&!full&&!repeat&&now>=quietUntil&&(now-lastSound).TotalSeconds>=5){
+  if(!Muted9(a.Server,a.User.Nick)&&(tone==null?sound:tone!="Tyst")&&!blocked&&!full&&!repeat&&now>=quietUntil&&(now-lastSound).TotalSeconds>=5){
    lastSound=now;(tone=="Klocka"?System.Media.SystemSounds.Exclamation:System.Media.SystemSounds.Asterisk).Play();
   }
   last=now;
@@ -1073,3 +1265,4 @@ using AdiIRCAPIv2.Arguments.PrivateMessages;
 
 internal static class NickRules {  internal static bool ValidNick(string Peer){return System.Text.RegularExpressions.Regex.IsMatch(Peer,@"\A[A-Za-z_\[\]\\`^{}|~][A-Za-z0-9_\[\]\\`^{}|~-]{0,39}\z");} }
 }
+
