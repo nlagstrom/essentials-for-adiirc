@@ -1,5 +1,7 @@
 # Essentials for AdiIRC
 
+**Optional [PM3 encrypted PM preview](secure/README.md) · [Download 0.9.1 preview](https://github.com/nlagstrom/essentials-for-adiirc/releases/tag/v0.9.1-pm3).** Both peers need PM3. Test data only. The regular beta below remains available.
+
 Independent Windows x64 add-on for AdiIRC. This repository contains the public 0.9.0 beta. The dashboard brings together cross-window search, session bookmarks, channel activity, watch words, favorites, draft previews and keyboard navigation.
 
 [Official download page](https://essentials-for-adiirc.realtick32.chatgpt.site) · [Download the beta](docs/Essentials-0.9.0-beta-x64.zip) · [SHA-256](docs/SHA256SUMS.txt) · [Installation in five languages](INSTALL.txt) · [Privacy](PRIVACY.md)
@@ -25,6 +27,7 @@ Settings > Updates accepts a trusted GitHub owner/repository. The daily check is
 ## Status
 
 Unsigned test release. No encrypted messaging in this public build. See [testing](TESTING.md), [known limitations](PRIVACY.md) and [release notes](CHANGELOG.md). AdiIRC and Spotify are separate products. No affiliation or endorsement is implied. The plugin and its source are distributed under the [MIT License](LICENSE). Third-party products and trademarks remain the property of their respective owners.
+
 
 
 
