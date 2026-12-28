@@ -1,0 +1,27 @@
+Essentials 0.9.1 • PM3 • experimentell förhandsversion för Windows x64
+Bara okänsliga testdata. Ingen oberoende säkerhetsgranskning. Inget kanalstöd.
+
+INSTALLATION
+Stäng AdiIRC. Spara en kopia av tidigare Essentials.dll och libsodium.dll.
+Kopiera paketets Plugins-mapp till profilen där config.ini ligger. Behåll mappstrukturen.
+  Plugins\Essentials.dll
+  Plugins\Essentials\libsodium.dll
+Starta AdiIRC. Ladda endast Essentials.dll via /plugins om den inte redan är laddad.
+Du kan återställa genom att stänga AdiIRC och lägga tillbaka tidigare filer.
+
+PROVA TILLSAMMANS
+1. Båda behöver PM3 på samma IRC-nät med TLS. Öppna PM med varandra.
+2. Kör /ess och välj Översikt. Kontrollera nätverk och nick inklusive stora och små
+   bokstäver. Öppna testchatten på båda datorerna INNAN ni bjuder in.
+3. En trycker Bjud in. Den andra godkänner bara en väntad inbjudan.
+4. Ring upp på ett känt nummer och jämför alla åtta grupper i ordning. Vid minsta
+   skillnad ska båda stänga direkt. Verifiera på nytt för varje session.
+5. När allt stämmer trycker båda Hela koden stämmer. Skrivfältet låses upp när
+   båda har bekräftat. Skriv bara i testfönstret. Max 180 UTF-8-byte per meddelande.
+6. Stäng fönstret på båda sidor efter test. Vid avbrott eller nickbyte börjar ni om.
+   Anslut inom fem minuter. Efter 15 minuter utan lokal inmatning stängs chatten.
+
+Vanliga PM, /essw, reaktioner och kanaler är fortfarande synliga för IRC-servern.
+Servern kan se nick, tid, meddelandelängd och krypterad trafik. Vanliga PM-rutan
+kan visa +EK3I, +EK3A och +EP3. Det är normalt. Klienten kan logga dessa rader.
+Ingen sparad identitet eller leveransbekräftelse. Läs README.md för fler begränsningar.
