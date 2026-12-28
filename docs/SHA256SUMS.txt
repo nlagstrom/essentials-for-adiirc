@@ -1,1 +1,1 @@
-58da7e57447eb13ce67584d3868bd6e3738ec2edf2ea962c2d92aa82efc7bfbd  Essentials-0.8.0-beta-x64.zip
+15a1e15e0df507121565437dc87506c1fa14e61c24d29e3f4cd6b7a0a7477b53  Essentials-0.9.0-beta-x64.zip
