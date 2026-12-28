@@ -1,4 +1,4 @@
-[CmdletBinding(SupportsShouldProcess=$true)]
+﻿[CmdletBinding(SupportsShouldProcess=$true)]
 param([Parameter(Mandatory=$true)][string]$ConfigFolder)
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path -LiteralPath $ConfigFolder).ProviderPath
@@ -9,7 +9,7 @@ $expected=(Get-Content -LiteralPath (Join-Path $PSScriptRoot "Essentials.sha256"
 if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected){throw "Package integrity check failed."}
 $plugins=Join-Path $root "Plugins"
 $target=Join-Path $plugins "Essentials.dll"
-if(!$PSCmdlet.ShouldProcess($target,"Install Essentials for AdiIRC 0.8.0 public beta")){return}
+if(!$PSCmdlet.ShouldProcess($target,"Install Essentials for AdiIRC 0.9.0 public beta")){return}
 [IO.Directory]::CreateDirectory($plugins)|Out-Null
 if((Get-Item -LiteralPath $plugins).Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Use manual installation for linked folders."}
 $temp=Join-Path $plugins ([Guid]::NewGuid().ToString("N")+".tmp")
@@ -21,3 +21,4 @@ if([IO.File]::Exists($target)){
 }else{[IO.File]::Move($temp,$target)}
 if((Get-FileHash -LiteralPath $target).Hash -ne $expected){throw "Installed file does not match package."}
 Write-Output "Installed. Start AdiIRC and load Essentials.dll in /plugins."
+
