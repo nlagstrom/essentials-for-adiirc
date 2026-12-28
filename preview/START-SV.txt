@@ -1,0 +1,45 @@
+Essentials 0.9.5 • PM4 + EC4 • Windows x64 • experimentell version
+
+Använd endast ofarliga testmeddelanden. Ingen oberoende granskning har gjorts.
+Den här versionen ersätter Essentials 0.9.0 eller PM3. Alla behöver samma version.
+
+INSTALLERA
+Stäng AdiIRC och säkerhetskopiera befintliga DLL-filer. Kopiera paketets Plugins-mapp
+till profilen som innehåller config.ini. Behåll mappstrukturen.
+  Plugins\Essentials.dll
+  Plugins\Essentials\libsodium.dll
+Ladda endast Essentials.dll i /plugins. Kontrollera 0.9.5 i /ess.
+Återställ genom att stänga AdiIRC och lägga tillbaka tidigare DLL-filer.
+
+PRIVATA MEDDELANDEN
+1. Anslut med TLS på samma nät. Öppna PM med varandra, skriv /ess och välj testchatten.
+2. Båda ska ha fönstret öppet innan en av er väljer Bjud in. Den andre accepterar
+   bara om ni har avtalat om det. Starta om båda fönstren om ni bjuder in samtidigt.
+3. Ring ett telefonnummer ni redan känner till. Jämför alla åtta grupper i ordning.
+   Vid skillnad, stäng direkt. Vid identitetsbyte, utred först varför nyckeln har
+   ändrats. Godkänn aldrig bytet rutinmässigt.
+4. Båda bekräftar att hela koden stämmer. Vänta tills skrivfältet aktiverats.
+   Högst 900 UTF-8-byte i PM. Kvittensen gäller mottagarens klient, inte läsning.
+
+KRYPTERAD TESTKANAL
+1. Gå med i samma lilla #kanal med TLS. Använd ett enkelt namn som #projekt-test.
+   2–6 deltagare inklusive dig. Botar och andra klienter utan PM4 hindrar start.
+2. Skriv /essc i kanalen. Listan visar vilka du behöver öppna PM4 med.
+   Alla måste verifiera alla andra parvis. Tre personer kräver tre PM4-sessioner.
+3. Behåll PM4-fönstren öppna. Alla kör /essc igen i kanalen. Kontrollera deltagarna
+   och bekräfta att alla har EC4 öppet innan ni skickar. Max 320 UTF-8-byte.
+4. Skriv endast i EC4. En separat krypterad kopia per mottagare går via kanalen.
+   Vänta på kvittenser innan nästa meddelande. Utebliven kvittens kan även bero på
+   IRC-begränsningar eller att mottagaren inte har öppnat EC4.
+5. Vid ändrad deltagarlista stoppas sändningen när klienten upptäcker ändringen.
+   Stäng EC4 på alla sidor, kontrollera deltagarna och verifiera nya kontakter.
+   Starta om PM4 om någon har bytt nick, tappat anslutningen eller fått timeout.
+
+INTEGRITET
+Endast de särskilda PM4- och EC4-fönstren krypterar. Vanliga PM, kanalrutan,
+reaktioner och /essw är fortfarande klartext för servern. IRC kan visa +EP4,
++EK4I, +EK4A och +EC4. Nick, tider, antal rader och storlek är synliga.
+Privat identitet och kontaktens publika nyckel sparas i Plugins\Essentials\*.dpapi
+för ditt Windows-konto. De ingår inte i vanliga säkerhetskopior av inställningar.
+Radering av identiteten innebär ett synligt nyckelbyte för dina kontakter.
+Dela aldrig profil, nyckelfiler eller chattloggar. Se README.md för begränsningar.
